@@ -1,0 +1,36 @@
+name: Images Build
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "The version to build"
+        required: true
+        type: string
+
+jobs:
+  print_version:
+    name: Print Version
+    runs-on: ubuntu-latest
+    steps:
+      - name: Print the version
+        run: echo "Version is ${{ inputs.version }}"
+
+  pass_fail:
+    name: Pass/Fail
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check pass-fail.txt
+        run: |
+          result="$(tr -d '[:space:]' < pass-fail.txt)"
+          echo "pass-fail.txt contains: '${result}'"
+          if [ "${result}" = "pass" ]; then
+            echo "Result is pass. Succeeding."
+            exit 0
+          else
+            echo "Result is '${result}'. Failing."
+            exit 1
+          fi
